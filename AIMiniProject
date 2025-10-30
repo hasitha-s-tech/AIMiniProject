@@ -1,0 +1,157 @@
+import tkinter as tk
+import random
+from tkinter import messagebox
+import time
+GRID_SIZE = 6
+ATTEMPTS = 0
+treasure_x = random.randint(0, GRID_SIZE - 1)
+treasure_y = random.randint(0, GRID_SIZE - 1)
+def check_treasure(x, y, button):
+    global ATTEMPTS
+    ATTEMPTS += 1
+    distance = abs(x - treasure_x) + abs(y - treasure_y)
+    direction = get_direction_hint(x, y)
+
+    if distance == 0:
+        button.config(text="💎", bg="#FFD700")
+        msg_label.config(
+            text=f"🏆 YOU FOUND THE TREASURE! 💰\nAfter {ATTEMPTS} moves, the Lost Island is yours! 🏝️",
+            fg="darkgreen",
+        )
+        disable_all_buttons()
+        messagebox.showinfo("🎉 Victory!", f"You found the treasure in {ATTEMPTS} attempts!\n"
+                                          f"The island belongs to you now!")
+    else:
+        if distance == 1:
+            msg = f"🔥 Red hot! You sense the glow of treasure! {direction}"
+            color = "#FF9999"
+            icon = "☠️"
+        elif distance == 2:
+            msg = f"🌿 Warm winds... You feel close! {direction}"
+            color = "#FFCC66"
+            icon = "🪨"
+        elif distance == 3:
+            msg = f"💨 Cool breeze... Try another path! {direction}"
+            color = "#99CCFF"
+            icon = "🌴"
+        else:
+            msg = f"🌊 Just waves and sand here... {direction}"
+            color = "#B2DFDB"
+            icon = "🌊"
+        msg_label.config(text=msg, fg="navy")
+        button.config(text=icon, bg=color, state="disabled")
+def get_direction_hint(x, y): 
+    if x < treasure_x and y < treasure_y:
+        return "↘️ (South-East)"
+    elif x < treasure_x and y > treasure_y:
+        return "↙️ (South-West)"
+    elif x > treasure_x and y < treasure_y:
+        return "↗️ (North-East)"
+    elif x > treasure_x and y > treasure_y:
+        return "↖️ (North-West)"
+    elif x < treasure_x:
+        return "⬇️ (South)"
+    elif x > treasure_x:
+        return "⬆️ (North)"
+    elif y < treasure_y:
+        return "➡️ (East)"
+    elif y > treasure_y:
+        return "⬅️ (West)"
+    else:
+        return ""
+def disable_all_buttons():
+    for row in buttons:
+        for btn in row:
+            btn.config(state="disabled")
+def reset_game():
+    global treasure_x, treasure_y, ATTEMPTS
+    ATTEMPTS = 0
+    treasure_x = random.randint(0, GRID_SIZE - 1)
+    treasure_y = random.randint(0, GRID_SIZE - 1)
+    msg_label.config(
+        text="🗺️ A new treasure has been hidden on the Lost Island...\n"
+             "Begin your adventure, Explorer! ⚓",
+        fg="black",
+    )
+    for row in buttons:
+        for btn in row:
+            btn.config(text=" ", state="normal", bg="#b2ebf2")
+root = tk.Tk()
+root.title("🏝️ Lost Island Quest – AI Treasure Hunt")
+root.geometry("720x780")
+root.config(bg="#e0f7fa")
+title = tk.Label(
+    root,
+    text="🏴‍☠️ LOST ISLAND QUEST 🪙",
+    font=("Papyrus", 22, "bold"),
+    bg="#004d40",
+    fg="gold",
+    pady=10,
+)
+title.pack(fill="x")
+subtitle = tk.Label(
+    root,
+    text="“An AI-guided adventure across a mysterious island...”",
+    font=("Courier New", 11, "italic"),
+    bg="#004d40",
+    fg="#e0f7fa",
+)
+subtitle.pack(fill="x", pady=(0, 10))
+frame = tk.Frame(root, bg="#b2ebf2", bd=5, relief="ridge")
+frame.pack(pady=10)
+buttons = []
+for i in range(GRID_SIZE):
+    row = []
+    for j in range(GRID_SIZE):
+        btn = tk.Button(
+            frame,
+            text=" ",
+            width=6,
+            height=3,
+            font=("Arial", 12, "bold"),
+            bg="#b2ebf2",
+            relief="raised",
+            command=lambda x=i, y=j: check_treasure(x, y, buttons[x][y]),
+        )
+        btn.grid(row=i, column=j, padx=4, pady=4)
+        row.append(btn)
+    buttons.append(row)
+msg_label = tk.Label(
+    root,
+    text="🗺️ A new treasure has been hidden on the Lost Island...\n"
+         "Begin your adventure, Explorer! ⚓",
+    font=("Arial", 13, "bold"),
+    bg="#e0f7fa",
+    fg="black",
+    justify="center",
+)
+msg_label.pack(pady=15)
+reset_btn = tk.Button(
+    root,
+    text="🔄 Start New Expedition",
+    font=("Comic Sans MS", 12, "bold"),
+    bg="#80deea",
+    fg="black",
+    activebackground="#26c6da",
+    relief="raised",
+    command=reset_game,
+)
+reset_btn.pack(pady=10)
+footer = tk.Label(
+    root,
+    text="Developed by Hasitha S | AI Mini Project | Distance-based AI Reasoning",
+    font=("Arial", 9, "italic"),
+    bg="#004d40",
+    fg="#b2ebf2",
+    pady=6,
+)
+footer.pack(fill="x", side="bottom")
+banner = tk.Label(
+    root,
+    text="🏝️🌴🌊☠️💰🪙⚓",
+    font=("Arial", 16),
+    bg="#e0f7fa",
+)
+banner.pack(pady=10)
+root.mainloop()
+
